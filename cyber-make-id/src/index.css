@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  --animate-enter: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toast: toast-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-flicker: flicker 4s linear infinite;
+  --animate-blink: blink 1s steps(1) infinite;
+  --animate-line: line-in 0.3s ease-out both;
+  --animate-fill: fill 1.8s ease-in-out both;
+}
+
+@keyframes fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes flicker {
+  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+  20%, 63% { opacity: 0.82; }
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+@keyframes line-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: #05050a;
+  }
+
+  body {
+    @apply font-sans antialiased;
+  }
+}
+
+@layer components {
+  .town-hall-bg {
+    background:
+      radial-gradient(60rem 40rem at 10% -10%, rgb(34 211 238 / 0.14), transparent 60%),
+      radial-gradient(50rem 36rem at 110% 10%, rgb(255 43 214 / 0.12), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 120%, rgb(167 139 250 / 0.12), transparent 60%),
+      #05050a;
+  }
+
+  .cyber-grid {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--accent, #22d3ee) 14%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--accent, #22d3ee) 14%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .scanlines {
+    position: relative;
+  }
+
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.045) 0px,
+      rgb(255 255 255 / 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .neon-text {
+    text-shadow:
+      0 0 6px color-mix(in srgb, var(--accent) 70%, transparent),
+      0 0 18px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .neon-border {
+    border: 1px solid color-mix(in srgb, var(--accent) 75%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
+      0 0 28px -4px color-mix(in srgb, var(--accent) 70%, transparent),
+      0 0 70px -20px var(--accent),
+      inset 0 0 30px -14px var(--accent);
+  }
+
+  .neon-bar {
+    background: repeating-linear-gradient(90deg, var(--accent) 0px, var(--accent) 7px, transparent 7px, transparent 9px);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+
+  .neon-glow {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 75%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
