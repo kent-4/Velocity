@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useId, useRef } from 'react'
 import { ArrowRight, Swords } from 'lucide-react'
+import { ArchetypeClass, ArchetypeIcon, Crosshairs, GlitchText, Sparkle } from './Dossier'
 
 const KEY_MAP = { 1: 0, a: 0, 2: 1, b: 1 }
 
@@ -10,6 +11,73 @@ function firstSentence(text = '') {
 
 function shortName(name = '') {
   return name.replace(/^The\s+/i, '')
+}
+
+function OptionCard({ option, index, onChoose }) {
+  const descId = useId()
+  const keys = index === 0 ? ['1', 'A'] : ['2', 'B']
+
+  return (
+    <button
+      type="button"
+      onClick={() => onChoose(option.id)}
+      aria-keyshortcuts={keys.join(' ')}
+      aria-label={`Lock in ${option.name}`}
+      aria-describedby={descId}
+      style={{ '--accent': option.accent }}
+      className="conflict-card file-box file-box-accent group relative flex h-full cursor-pointer flex-col overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)"
+    >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 cyber-grid opacity-25 transition-opacity duration-300 group-hover:opacity-50 group-focus-visible:opacity-50" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 data-lines" />
+      <Crosshairs />
+
+      <span className="relative flex items-start justify-between gap-3">
+        <span className="file-tab file-tab-accent">
+          Option {String(index + 1).padStart(2, '0')} // {option.code}
+        </span>
+        <span className="mr-7 mt-1.5 flex gap-1" aria-hidden="true">
+          {keys.map((k) => (
+            <kbd key={k} className="border border-white/20 bg-void/60 px-1.5 font-mono text-[10px] leading-4 text-white/60">
+              {k}
+            </kbd>
+          ))}
+        </span>
+      </span>
+
+      <span className="relative flex flex-1 flex-col px-5 pb-5 pt-5 sm:px-6">
+        <span className="flex items-center gap-4">
+          <span className="file-box file-box-accent relative grid size-14 shrink-0 place-items-center">
+            <ArchetypeIcon id={option.id} className="size-7 text-(--accent) drop-shadow-[0_0_8px_var(--accent)]" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-mono text-[10px] uppercase tracking-[0.25em] text-white/45">
+              File {option.number}
+            </span>
+            <span className="conflict-title mt-1 block text-[1.75rem] font-black italic leading-none tracking-tight sm:text-3xl">
+              <GlitchText text={shortName(option.name).toUpperCase()} />
+            </span>
+          </span>
+        </span>
+
+        <span id={descId} className="mt-4 flex flex-1 flex-col">
+          <span className="block border-l-2 border-(--accent) pl-3 text-sm font-medium italic leading-snug text-(--accent)">
+            “{option.motto}”
+          </span>
+          <span className="mt-3 block font-mono text-[10px] uppercase tracking-[0.14em] text-white/80">
+            <span className="data-key">Class</span> <ArchetypeClass id={option.id} />
+          </span>
+          <span className="mt-3 block flex-1 text-sm leading-relaxed text-white/70">
+            {firstSentence(option.profile?.core)}
+          </span>
+        </span>
+
+        <span className="conflict-cta mt-6 flex items-center justify-between gap-3 border border-(--accent)/60 bg-(--accent)/10 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-(--accent)">
+          Lock in {shortName(option.name)}
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
+        </span>
+      </span>
+    </button>
+  )
 }
 
 export default function TieBreaker({ name, options, onChoose }) {
@@ -36,55 +104,45 @@ export default function TieBreaker({ name, options, onChoose }) {
     return () => window.removeEventListener('keydown', handleKey)
   }, [])
 
+  const headingId = useId()
   const displayName = name?.trim() || 'Agent'
 
   return (
-    <section aria-labelledby="tiebreaker-heading" className="mx-auto w-full max-w-3xl animate-enter">
-      <div className="flex items-center gap-2 text-fuchsia-400">
-        <Swords aria-hidden="true" className="size-3.5 animate-flicker" />
-        <p className="font-mono text-[10px] uppercase tracking-[0.25em]">
-          {'// Signal conflict detected'}<span aria-hidden="true" className="animate-blink">_</span>
-        </p>
+    <section aria-labelledby={headingId} className="mx-auto w-full max-w-4xl animate-enter">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="file-tab m-0 bg-holo-pink text-void">
+          <Swords aria-hidden="true" className="size-3 animate-flicker" />
+          Signal conflict
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/50">
+          {'// 2–2 deadlock detected'}
+          <span aria-hidden="true" className="animate-blink">_</span>
+        </span>
       </div>
-      <h2 id="tiebreaker-heading" className="mt-3 text-2xl font-semibold leading-tight text-white sm:text-3xl">
-        {displayName}, your signal is split.
+
+      <h2 id={headingId} className="mt-4 text-[2.5rem] font-black italic leading-[0.95] tracking-tight sm:text-6xl">
+        <GlitchText text="SIGNAL CONFLICT" />
       </h2>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
-        Two archetypes are locked in a 2–2 standoff. Pick the one that feels more like future you — the other becomes
-        your streak.
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
+        <strong className="font-semibold text-white">{displayName}</strong>, your signal is split. Two archetypes are
+        locked in a 2–2 standoff. Pick the one that feels more like future you — the other becomes your streak.
       </p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid items-stretch gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
         {options.map((option, index) => (
-          <button
-            key={option.id}
-            type="button"
-            onClick={() => onChoose(option.id)}
-            aria-keyshortcuts={index === 0 ? '1 A' : '2 B'}
-            style={{ '--accent': option.accent }}
-            className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-(--accent)/75 hover:shadow-[0_0_28px_-4px_var(--accent),inset_0_0_30px_-14px_var(--accent)] focus-visible:border-(--accent)/75 focus-visible:shadow-[0_0_28px_-4px_var(--accent),inset_0_0_30px_-14px_var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent) sm:p-6"
-          >
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 cyber-grid opacity-0 transition-opacity duration-300 group-hover:opacity-40 group-focus-visible:opacity-40" />
-            <span className="relative flex items-center justify-between gap-3">
-              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-(--accent)">
-                {option.number} · {option.code}
-              </span>
-              <kbd className="rounded-md bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-white/50 ring-1 ring-white/10">
-                {index + 1}
-              </kbd>
-            </span>
-            <span className="relative mt-3 block text-xl font-semibold text-white transition-colors group-hover:text-(--accent) group-focus-visible:text-(--accent) sm:text-2xl">
-              {option.name}
-            </span>
-            <span className="relative mt-1 block text-sm italic text-(--accent)">{option.motto}</span>
-            <span className="relative mt-4 block flex-1 text-sm leading-relaxed text-white/70">
-              {firstSentence(option.profile?.core)}
-            </span>
-            <span className="relative mt-6 inline-flex items-center gap-2 self-start rounded-full bg-(--accent)/10 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-(--accent) ring-1 ring-(--accent)/40 transition-colors group-hover:bg-(--accent) group-hover:text-black group-focus-visible:bg-(--accent) group-focus-visible:text-black">
-              Lock in {shortName(option.name)}
-              <ArrowRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </button>
+          <Fragment key={option.id}>
+            {index === 1 && (
+              <div aria-hidden="true" className="flex items-center gap-3 sm:flex-col">
+                <span className="h-px flex-1 bg-volt/60 sm:h-auto sm:w-px" />
+                <span className="flex items-center gap-1 font-mono text-xs font-black italic tracking-[0.2em] text-white">
+                  <Sparkle className="animate-twinkle" />
+                  <span className="holo-text animate-holo">VS</span>
+                </span>
+                <span className="h-px flex-1 bg-volt/60 sm:h-auto sm:w-px" />
+              </div>
+            )}
+            <OptionCard option={option} index={index} onChoose={onChoose} />
+          </Fragment>
         ))}
       </div>
 

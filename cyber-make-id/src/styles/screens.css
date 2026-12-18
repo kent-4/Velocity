@@ -1,0 +1,227 @@
+/* Landing, quiz, decrypt and backdrop styles. */
+
+@layer components {
+  /* ---------- Backdrop ---------- */
+  .backdrop-glows {
+    background:
+      radial-gradient(55rem 38rem at 8% -12%, rgb(43 75 255 / 0.28), transparent 62%),
+      radial-gradient(44rem 32rem at 105% 18%, rgb(179 136 255 / 0.16), transparent 60%),
+      radial-gradient(38rem 28rem at 70% 115%, rgb(43 75 255 / 0.18), transparent 62%),
+      radial-gradient(30rem 22rem at -5% 85%, rgb(255 122 217 / 0.07), transparent 60%);
+  }
+
+  .backdrop-band {
+    background:
+      repeating-linear-gradient(to bottom, rgb(124 247 255 / 0.5) 0 1px, transparent 1px 3px),
+      linear-gradient(90deg, transparent, var(--color-volt) 18%, var(--color-volt) 62%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 15%, black 70%, transparent);
+  }
+
+  .backdrop-streak {
+    border-radius: 1px;
+    background: linear-gradient(90deg, transparent, var(--streak) 14%, var(--streak) 86%, transparent);
+    box-shadow: 0 0 10px var(--streak), 0 0 2px var(--streak);
+  }
+
+  .backdrop-vignette {
+    background: radial-gradient(ellipse at center, transparent 45%, rgb(4 4 13 / 0.75) 100%);
+  }
+
+  .sparkle4 {
+    filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.9)) drop-shadow(0 0 12px rgb(124 247 255 / 0.7));
+  }
+
+  /* ---------- Top bar ---------- */
+  .stage-pill {
+    transition: color 0.3s, background-color 0.3s;
+  }
+
+  .stage-pill.is-current {
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 18px -6px var(--color-holo-violet);
+  }
+
+  /* ---------- Landing ---------- */
+  .landing-title {
+    font-size: clamp(3.4rem, 17vw, 9.5rem);
+  }
+
+  .landing-star {
+    width: clamp(2rem, 8vw, 3.75rem);
+    height: auto;
+  }
+
+  .name-input {
+    background: rgb(4 4 13 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+
+  .name-input:focus {
+    border-color: rgb(124 247 255 / 0.6);
+    background: rgb(4 4 13 / 0.75);
+    box-shadow: 0 0 0 4px rgb(43 75 255 / 0.25), 0 0 24px -6px var(--color-holo-cyan);
+  }
+
+  .index-rail-item {
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .index-rail {
+      gap: 0.75rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .index-rail {
+      padding-left: 1.5rem;
+      border-left: 1px solid rgb(255 255 255 / 0.1);
+    }
+
+    .index-rail-item:first-child {
+      border-top: 0;
+    }
+  }
+
+  /* ---------- Photo tile ---------- */
+  .photo-tile {
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.04) 0 6px, transparent 6px 12px),
+      rgb(4 4 13 / 0.5);
+    border: 1px dashed rgb(255 255 255 / 0.22);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+
+  .photo-tile:hover,
+  .photo-tile.is-dragging {
+    border-color: rgb(124 247 255 / 0.7);
+    box-shadow: -2px 0 0 rgb(255 43 214 / 0.45), 2px 0 0 rgb(34 225 255 / 0.45), 0 0 26px -6px var(--color-volt);
+  }
+
+  .photo-tile.is-dragging {
+    transform: scale(1.04);
+  }
+
+  .photo-tile.has-photo {
+    border-style: solid;
+    border-color: rgb(255 255 255 / 0.25);
+  }
+
+  .photo-tile:focus-visible {
+    outline: 2px solid var(--color-holo-cyan);
+    outline-offset: 3px;
+  }
+
+  /* Crosshair corners like the dossier poster reference. */
+  .photo-tile-corners {
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    --c: linear-gradient(var(--color-holo-cyan), var(--color-holo-cyan));
+    background:
+      var(--c) top left / 8px 1px,
+      var(--c) top left / 1px 8px,
+      var(--c) top right / 8px 1px,
+      var(--c) top right / 1px 8px,
+      var(--c) bottom left / 8px 1px,
+      var(--c) bottom left / 1px 8px,
+      var(--c) bottom right / 8px 1px,
+      var(--c) bottom right / 1px 8px;
+    background-repeat: no-repeat;
+    opacity: 0.7;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn-volt {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4a66ff, var(--color-volt) 55%, #1b33c9);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -1px 0 rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(124 247 255 / 0.25),
+      0 10px 32px -10px var(--color-volt);
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+    transition: transform 0.15s, box-shadow 0.25s;
+  }
+
+  /* Holo sheen sweeps across on hover. */
+  .btn-volt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgb(124 247 255 / 0.55),
+      rgb(179 136 255 / 0.55),
+      rgb(255 122 217 / 0.5),
+      transparent 70%
+    );
+    transform: translateX(-110%);
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .btn-volt:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      inset 0 -1px 0 rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(124 247 255 / 0.5),
+      0 12px 40px -8px var(--color-volt),
+      0 0 28px -6px var(--color-holo-violet);
+  }
+
+  .btn-volt:hover:not(:disabled)::before {
+    transform: translateX(110%);
+  }
+
+  .btn-volt:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-volt:disabled {
+    cursor: not-allowed;
+    background: rgb(255 255 255 / 0.07);
+    color: rgb(255 255 255 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    text-shadow: none;
+  }
+
+  /* ---------- Quiz options ---------- */
+  .option-row {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 60%);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .option-key {
+    background-color: rgb(4 4 13 / 0.4);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+
+  .option-row:hover:not(:disabled):not([aria-checked="true"]) {
+    transform: translateY(-1px);
+    border-color: rgb(255 255 255 / 0.25);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03) 60%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      -2px 0 0 rgb(255 43 214 / 0.5),
+      2px 0 0 rgb(34 225 255 / 0.5);
+  }
+
+  .option-row[aria-checked="true"] {
+    border-color: transparent;
+    background:
+      linear-gradient(160deg, rgb(28 40 120 / 0.95), rgb(10 11 30 / 0.95) 70%) padding-box,
+      linear-gradient(115deg, var(--color-holo-cyan), var(--color-holo-violet), var(--color-holo-pink), var(--color-holo-gold)) border-box;
+    box-shadow: 0 0 0 1px rgb(43 75 255 / 0.35), 0 0 30px -6px var(--color-volt);
+  }
+
+  .option-row[aria-checked="true"] .option-key {
+    box-shadow: 0 0 12px -2px var(--color-volt);
+  }
+}

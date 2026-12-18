@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./styles/screens.css";
+@import "./styles/dossier.css";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -10,6 +12,48 @@
   --animate-blink: blink 1s steps(1) infinite;
   --animate-line: line-in 0.3s ease-out both;
   --animate-fill: fill 1.8s ease-in-out both;
+  --animate-holo: holo-shift 8s linear infinite;
+  --animate-streak: streak 6s linear infinite;
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+
+  --color-void: #04040d;
+  --color-ink: #0a0b1e;
+  --color-volt: #2b4bff;
+  --color-holo-cyan: #7cf7ff;
+  --color-holo-violet: #b388ff;
+  --color-holo-pink: #ff7ad9;
+  --color-holo-gold: #ffe08a;
+  --color-marker: #3dff8f;
+}
+
+@keyframes holo-shift {
+  from { background-position: 0% 50%; }
+  to { background-position: 300% 50%; }
+}
+
+@keyframes streak {
+  0% { transform: translateX(-30%); opacity: 0; }
+  10%, 80% { opacity: 1; }
+  100% { transform: translateX(130%); opacity: 0; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+
+@keyframes glitch-a {
+  0%, 86%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  88% { clip-path: inset(12% 0 64% 0); transform: translate(-4px, -1px); }
+  91% { clip-path: inset(58% 0 22% 0); transform: translate(5px, 1px); }
+  94% { clip-path: inset(32% 0 46% 0); transform: translate(-3px, 0); }
+}
+
+@keyframes glitch-b {
+  0%, 84%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  86% { clip-path: inset(70% 0 8% 0); transform: translate(4px, 0); }
+  90% { clip-path: inset(20% 0 60% 0); transform: translate(-5px, 1px); }
+  95% { clip-path: inset(44% 0 38% 0); transform: translate(3px, -1px); }
 }
 
 @keyframes fill {
@@ -45,7 +89,7 @@
 @layer base {
   html {
     color-scheme: dark;
-    background: #05050a;
+    background: var(--color-void);
   }
 
   body {
@@ -56,10 +100,122 @@
 @layer components {
   .town-hall-bg {
     background:
-      radial-gradient(60rem 40rem at 10% -10%, rgb(34 211 238 / 0.14), transparent 60%),
+      radial-gradient(60rem 40rem at 10% -10%, rgb(43 75 255 / 0.22), transparent 60%),
       radial-gradient(50rem 36rem at 110% 10%, rgb(255 43 214 / 0.12), transparent 60%),
-      radial-gradient(40rem 30rem at 50% 120%, rgb(167 139 250 / 0.12), transparent 60%),
-      #05050a;
+      radial-gradient(40rem 30rem at 50% 120%, rgb(179 136 255 / 0.14), transparent 60%),
+      var(--color-void);
+  }
+
+  /* Y2K chrome lettering: fake metal via hard-stop gradient. */
+  .chrome-text {
+    background: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #dfe4ff 30%,
+      #7d84b8 48%,
+      #2a2d4d 51%,
+      #c3c9f5 62%,
+      #ffffff 88%,
+      #aab1e6 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.35)) drop-shadow(0 6px 18px rgb(43 75 255 / 0.35));
+  }
+
+  .holo {
+    background: linear-gradient(
+      115deg,
+      var(--color-holo-cyan),
+      var(--color-holo-violet),
+      var(--color-holo-pink),
+      var(--color-holo-gold),
+      var(--color-holo-cyan),
+      var(--color-holo-violet)
+    );
+    background-size: 300% 100%;
+  }
+
+  .holo-text {
+    background: linear-gradient(
+      115deg,
+      var(--color-holo-cyan),
+      var(--color-holo-violet),
+      var(--color-holo-pink),
+      var(--color-holo-gold),
+      var(--color-holo-cyan),
+      var(--color-holo-violet)
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .holo-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--holo-fill, #0a0b1e), var(--holo-fill, #0a0b1e)) padding-box,
+      linear-gradient(115deg, var(--color-holo-cyan), var(--color-holo-violet), var(--color-holo-pink), var(--color-holo-gold)) border-box;
+  }
+
+  .glass {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02) 60%);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 20px 50px -24px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(14px);
+  }
+
+  .rgb-split {
+    text-shadow: -2px 0 rgb(255 43 214 / 0.75), 2px 0 rgb(34 225 255 / 0.75);
+  }
+
+  /* Slice glitch: element needs data-text mirroring its content. */
+  .glitch {
+    position: relative;
+  }
+
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .glitch::before {
+    color: #ff2bd6;
+    animation: glitch-a 3.6s steps(1) infinite;
+  }
+
+  .glitch::after {
+    color: #22e1ff;
+    animation: glitch-b 4.2s steps(1) infinite 0.4s;
+  }
+
+  .glitch-still::before,
+  .glitch-still::after {
+    animation: none;
+    display: none;
+  }
+
+  /* Horizontal data-corruption streaks from the Background reference. */
+  .data-lines {
+    background-image:
+      repeating-linear-gradient(to bottom, rgb(43 75 255 / 0.07) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(124 247 255 / 0.03) 0 2px, transparent 2px 9px);
+  }
+
+  .pixel-noise {
+    background-image:
+      linear-gradient(90deg, transparent 0 18%, rgb(43 75 255 / 0.55) 18% 46%, transparent 46% 58%, rgb(34 225 255 / 0.6) 58% 61%, transparent 61%),
+      linear-gradient(90deg, transparent 0 8%, rgb(255 43 214 / 0.5) 8% 14%, transparent 14% 70%, rgb(43 75 255 / 0.4) 70% 92%, transparent 92%);
+    background-size: 100% 3px, 100% 2px;
+    background-repeat: no-repeat;
+    background-position: 0 22%, 0 71%;
   }
 
   .cyber-grid {
@@ -114,6 +270,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glitch::before,
+  .glitch::after {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {

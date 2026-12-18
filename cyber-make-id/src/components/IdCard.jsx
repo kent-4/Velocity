@@ -1,41 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toPng } from 'html-to-image'
-import {
-  Activity,
-  Briefcase,
-  Cookie,
-  Download,
-  Fingerprint,
-  Loader2,
-  Radio,
-  Orbit,
-  KeyRound,
-  ShieldCheck,
-  Sparkles,
-  Wrench,
-  Zap,
-} from 'lucide-react'
-import { STATS, WRAPPER_MESSAGE, hashString } from '../data/archetypes'
-
-const ARCHETYPE_ICONS = {
-  signal: Radio,
-  glitch: Orbit,
-  cipher: KeyRound,
-  fixer: Wrench,
-}
+import { Briefcase, Download, Loader2, ShieldCheck, Zap } from 'lucide-react'
+import OfficeBadge from './card/OfficeBadge'
+import OverdriveBadge from './card/OverdriveBadge'
+import { Lanyard, Sparkle4 } from './card/parts'
 
 const MODES = [
   { id: 'office', label: 'Office', Icon: Briefcase },
   { id: 'overdrive', label: 'Overdrive', Icon: Zap },
 ]
-
-function getInitials(name) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return '??'
-  const first = parts[0][0] ?? ''
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0][1] ?? '')
-  return `${first}${last}`.toUpperCase()
-}
 
 function slugify(value) {
   return value
@@ -95,78 +68,74 @@ function ModeToggle({ mode, onChange }) {
   )
 }
 
-function StatBar({ label, value, od, index, ready }) {
+function ExportChip({ od }) {
   return (
-    <div>
-      <div className="mb-1 flex items-baseline justify-between text-[10px] font-semibold uppercase tracking-[0.18em]">
-        <span className={od ? 'text-white/70' : 'text-slate-500'}>{label}</span>
-        <span className={`font-mono tabular-nums ${od ? 'text-(--accent) neon-text' : 'text-slate-900'}`}>
-          {od ? String(value).padStart(3, '0') : value}
-        </span>
-      </div>
-      <div
-        className={`relative overflow-hidden rounded-full ${od ? 'h-2 bg-white/[0.06] ring-1 ring-white/5' : 'h-1.5 bg-slate-100'}`}
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={value}
-      >
-        <div
-          className={`h-full rounded-full transition-[width] duration-1000 ease-out ${od ? 'neon-bar' : 'bg-(--accent)'}`}
-          style={{ width: ready ? `${value}%` : '0%', transitionDelay: `${index * 120}ms` }}
-        />
-      </div>
+    <div
+      className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
+        od ? 'bg-(--accent) text-black neon-glow' : 'bg-slate-900 text-white'
+      }`}
+    >
+      <ShieldCheck className="size-3" strokeWidth={2.5} />
+      Clearance LVL-10
     </div>
   )
 }
 
-function Barcode({ seed, od }) {
-  const bars = useMemo(() => {
-    let h = hashString(seed)
-    return Array.from({ length: 34 }, () => {
-      h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0
-      return { width: (h % 3) + 1, gap: ((h >>> 4) % 2) + 1 }
-    })
-  }, [seed])
+const STREAKS = [
+  { top: '14%', left: '-10%', width: '46%', color: '#2b4bff', h: 3 },
+  { top: '31%', left: '58%', width: '52%', color: '#22e1ff', h: 1 },
+  { top: '52%', left: '-6%', width: '30%', color: '#ff2bd6', h: 1 },
+  { top: '68%', left: '62%', width: '44%', color: '#2b4bff', h: 4 },
+  { top: '84%', left: '8%', width: '38%', color: '#22e1ff', h: 1 },
+]
 
-  return (
-    <div aria-hidden="true" className={`flex h-7 items-stretch ${od ? 'text-(--accent) opacity-80' : 'text-slate-800'}`}>
-      {bars.map((bar, i) => (
-        <span key={i} className="bg-current" style={{ width: bar.width, marginRight: bar.gap }} />
-      ))}
-    </div>
-  )
-}
-
-function CornerBrackets() {
-  const base = 'pointer-events-none absolute z-10 size-4 border-(--accent)'
+/** Static backdrop for the export frame (animations would freeze mid-way in the PNG). */
+function FrameBackdrop({ od }) {
+  if (!od) {
+    return (
+      <>
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#f5f3ff] via-[#eef2ff] to-[#fdf4ff]" />
+        <div aria-hidden="true" className="absolute -left-20 -top-20 size-72 rounded-full bg-violet-300/30 blur-3xl" />
+        <div aria-hidden="true" className="absolute -bottom-24 -right-16 size-72 rounded-full bg-sky-300/30 blur-3xl" />
+      </>
+    )
+  }
   return (
     <>
-      <span aria-hidden="true" className={`${base} left-2.5 top-2.5 border-l-2 border-t-2 rounded-tl-md`} />
-      <span aria-hidden="true" className={`${base} right-2.5 top-2.5 border-r-2 border-t-2 rounded-tr-md`} />
-      <span aria-hidden="true" className={`${base} bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-md`} />
-      <span aria-hidden="true" className={`${base} bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-md`} />
+      <div aria-hidden="true" className="absolute inset-0 bg-void" />
+      <div aria-hidden="true" className="data-lines absolute inset-0" />
+      <div
+        aria-hidden="true"
+        className="absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full opacity-25 blur-3xl"
+        style={{ background: 'var(--accent)' }}
+      />
+      {STREAKS.map((s) => (
+        <span
+          key={s.top}
+          aria-hidden="true"
+          className="absolute opacity-70"
+          style={{ top: s.top, left: s.left, width: s.width, height: s.h, background: s.color, boxShadow: `0 0 12px ${s.color}` }}
+        />
+      ))}
+      <Sparkle4 className="absolute left-[8%] top-[22%] size-4 text-white/70" />
+      <Sparkle4 className="absolute right-[9%] top-[46%] size-3 text-holo-cyan/80" />
+      <Sparkle4 className="absolute bottom-[12%] left-[12%] size-2.5 text-holo-pink/80" />
     </>
   )
 }
 
-function Field({ label, value, od, className = '' }) {
-  return (
-    <div
-      className={`min-w-0 rounded-lg px-2.5 py-2 transition-colors duration-500 ${
-        od ? 'bg-white/[0.03] ring-1 ring-white/10' : 'bg-slate-50 ring-1 ring-slate-100'
-      } ${className}`}
-    >
-      <div className={`text-[9px] font-semibold uppercase tracking-[0.2em] ${od ? 'text-white/45' : 'text-slate-400'}`}>
-        {label}
-      </div>
-      <div className={`mt-0.5 truncate font-mono text-xs font-bold ${od ? 'text-white' : 'text-slate-900'}`}>{value}</div>
-    </div>
-  )
-}
-
-export default function IdCard({ name, archetype, serial, fortune, stats, issuedAt, onToast, children }) {
+export default function IdCard({
+  name,
+  archetype,
+  streak = null,
+  serial,
+  fortune,
+  stats,
+  issuedAt,
+  photo = null,
+  onToast,
+  children,
+}) {
   const [mode, setMode] = useState('overdrive')
   const [saving, setSaving] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -174,7 +143,6 @@ export default function IdCard({ name, archetype, serial, fortune, stats, issued
   const frameRef = useRef(null)
 
   const od = mode === 'overdrive'
-  const ArchetypeIcon = ARCHETYPE_ICONS[archetype.id] ?? Sparkles
   const accent = od ? archetype.accent : archetype.officeAccent
 
   useEffect(() => {
@@ -207,201 +175,21 @@ export default function IdCard({ name, archetype, serial, fortune, stats, issued
     }
   }
 
-  const muted = od ? 'text-white/50' : 'text-slate-400'
+  const toggle = exporting ? <ExportChip od={od} /> : <ModeToggle mode={mode} onChange={setMode} />
+  const badgeProps = { name, archetype, streak, serial, fortune, stats, issuedAt, photo, exporting, barsReady, toggle }
 
   return (
     <div className="flex w-full flex-col items-center gap-5">
       <div
         ref={frameRef}
         style={{ '--accent': accent }}
-        className={`relative flex w-full max-w-[480px] justify-center overflow-hidden rounded-3xl p-3 transition-colors duration-500 sm:p-8 ${
-          od ? 'bg-[#05050a]' : 'bg-slate-100'
-        }`}
+        className="relative flex w-full max-w-[480px] flex-col items-center overflow-hidden rounded-3xl px-3 pb-8 pt-0 sm:px-8 sm:pb-10"
       >
-        {od && <div aria-hidden="true" className="cyber-grid absolute inset-0 opacity-40" />}
-        {od && (
-          <div
-            aria-hidden="true"
-            className="absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full opacity-25 blur-3xl"
-            style={{ background: 'var(--accent)' }}
-          />
-        )}
-
-        <article
-          aria-label={`Cyber Make ID for ${name}`}
-          className={`relative w-full max-w-[420px] overflow-hidden rounded-[22px] transition-all duration-500 ${
-            od
-              ? 'neon-border scanlines bg-[#0a0a13] font-mono text-white'
-              : 'border border-slate-200 bg-white font-sans text-slate-900 shadow-xl shadow-slate-900/10'
-          }`}
-        >
-          {od && <CornerBrackets />}
-
-          <div
-            aria-hidden="true"
-            className="h-1.5 w-full"
-            style={{
-              background: od
-                ? 'linear-gradient(90deg, var(--accent), #ff2bd6 55%, transparent)'
-                : 'var(--accent)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className={`mx-auto mt-3 h-1.5 w-14 rounded-full ${od ? 'bg-white/10 ring-1 ring-white/10' : 'bg-slate-200'}`}
-          />
-
-          <header className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-4">
-            <div className="min-w-0">
-              <div
-                className={`text-lg font-black leading-none tracking-tight ${od ? 'text-(--accent) neon-text animate-flicker' : 'text-slate-900'}`}
-              >
-                MAKE<span className={od ? 'text-white/40' : 'text-(--accent)'}>/</span>10
-              </div>
-              <div className={`mt-1 truncate text-[9px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.22em] ${muted}`}>
-                Velocity Town Hall
-              </div>
-            </div>
-            {exporting ? (
-              <div
-                className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
-                  od ? 'bg-(--accent) text-black neon-glow' : 'bg-slate-900 text-white'
-                }`}
-              >
-                <ShieldCheck className="size-3" strokeWidth={2.5} />
-                Clearance LVL-10
-              </div>
-            ) : (
-              <ModeToggle mode={mode} onChange={setMode} />
-            )}
-          </header>
-
-          <div
-            className={`mx-5 sm:mx-6 mt-4 flex items-center justify-between border-y py-2 text-[9px] font-semibold uppercase tracking-[0.3em] ${
-              od ? 'border-white/10 text-white/45' : 'border-slate-100 text-slate-400'
-            }`}
-          >
-            <span>Cyber Make ID</span>
-            <span>2017 → 2027</span>
-          </div>
-
-          <section className="flex gap-4 px-5 sm:px-6 pt-5">
-            <div className="relative shrink-0 self-start">
-              <div
-                className={`relative grid size-20 place-items-center overflow-hidden rounded-2xl text-2xl sm:size-24 sm:text-3xl font-black transition-colors duration-500 ${
-                  od
-                    ? 'bg-black text-(--accent) ring-1 ring-(--accent)/70 neon-text'
-                    : 'bg-(--accent)/10 text-(--accent) ring-1 ring-(--accent)/15'
-                }`}
-              >
-                {od && <div aria-hidden="true" className="cyber-grid absolute inset-0 opacity-70" />}
-                <span className="relative">{getInitials(name)}</span>
-              </div>
-              <div
-                className={`absolute -bottom-2 -right-2 grid size-8 place-items-center rounded-lg transition-colors duration-500 ${
-                  od ? 'bg-(--accent) text-black neon-glow' : 'bg-white text-(--accent) shadow-md ring-1 ring-slate-200'
-                }`}
-              >
-                <ArchetypeIcon className="size-4" strokeWidth={2.5} />
-              </div>
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <div className={`text-[9px] font-semibold uppercase tracking-[0.25em] ${muted}`}>Agent</div>
-              <h2
-                className={`mt-0.5 break-words hyphens-auto font-black ${name.length > 16 ? 'text-xl sm:text-2xl' : 'text-2xl'} leading-[1.05] ${od ? 'uppercase tracking-tight' : 'tracking-tight'}`}
-              >
-                {name}
-              </h2>
-              <div className={`mt-1.5 text-sm font-bold ${od ? 'text-(--accent) neon-text' : 'text-(--accent)'}`}>
-                {archetype.name}
-              </div>
-              <p className={`mt-1 text-[11px] leading-snug ${od ? 'text-white/60' : 'text-slate-500'}`}>
-                {archetype.subroutine}
-              </p>
-            </div>
-          </section>
-
-          <section className="mt-5 grid grid-cols-2 gap-2 px-5 sm:px-6 sm:grid-cols-[1.45fr_1fr_1fr]">
-            <Field label="Agent No." value={serial} od={od} className="col-span-2 sm:col-span-1" />
-            <Field label="Class" value={archetype.code} od={od} />
-            <Field label="Issued" value={issuedAt} od={od} />
-          </section>
-
-          <section className="mt-5 px-5 sm:px-6">
-            <div className={`mb-3 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.25em] ${muted}`}>
-              <Activity className="size-3" strokeWidth={2.5} />
-              Performance telemetry
-            </div>
-            <div className="space-y-2.5">
-              {STATS.map((stat, index) => (
-                <StatBar
-                  key={stat.key}
-                  label={stat.label}
-                  value={stats[stat.key]}
-                  od={od}
-                  index={index}
-                  ready={barsReady}
-                />
-              ))}
-            </div>
-          </section>
-
-          <section
-            className={`relative mx-5 sm:mx-6 mt-5 rounded-xl p-4 transition-colors duration-500 ${
-              od ? 'bg-(--accent)/[0.07] ring-1 ring-(--accent)/30' : 'border-l-4 border-(--accent) bg-slate-50'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-3 text-[9px] font-bold uppercase tracking-[0.25em] text-(--accent)">
-              <span className="flex items-center gap-1.5">
-                <Sparkles className="size-3" strokeWidth={2.5} />
-                2027 Prophecy
-              </span>
-              <span className="shrink-0 opacity-80">
-                {archetype.number} · {archetype.name.replace(/^The\s+/i, '')}
-              </span>
-            </div>
-            <p className={`mt-2 text-[13px] leading-relaxed ${od ? 'text-white/90' : 'font-medium italic text-slate-700'}`}>
-              {od ? (
-                <>
-                  <span className="text-(--accent)">&gt; </span>
-                  {fortune}
-                  <span
-                    className={`ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-(--accent) ${exporting ? '' : 'animate-blink'}`}
-                  />
-                </>
-              ) : (
-                <>&ldquo;{fortune}&rdquo;</>
-              )}
-            </p>
-          </section>
-
-          <div
-            className={`mx-5 mt-3 flex items-center justify-center gap-2 text-center text-[9px] font-semibold uppercase leading-snug tracking-[0.18em] sm:mx-6 ${muted}`}
-          >
-            <Cookie className={`size-3 shrink-0 ${od ? 'text-(--accent)' : 'text-slate-400'}`} strokeWidth={2.5} />
-            <span>{WRAPPER_MESSAGE}</span>
-          </div>
-
-          <footer
-            className={`mt-5 flex items-end justify-between gap-4 border-t px-5 sm:px-6 pt-4 pb-6 ${
-              od ? 'border-white/10' : 'border-slate-100'
-            }`}
-          >
-            <div className="min-w-0">
-              <Barcode seed={`${serial}:${name}`} od={od} />
-              <div className={`mt-1 font-mono text-[9px] tracking-[0.3em] ${muted}`}>{serial.replaceAll('-', ' ')}</div>
-            </div>
-            <div className={`flex shrink-0 items-center gap-2 text-right ${muted}`}>
-              <div className="text-[8px] font-semibold uppercase leading-tight tracking-[0.18em]">
-                Property of Make
-                <br />
-                Valid thru 2037
-              </div>
-              <Fingerprint className={`size-7 ${od ? 'text-(--accent)' : 'text-slate-300'}`} strokeWidth={1.5} />
-            </div>
-          </footer>
-        </article>
+        <FrameBackdrop od={od} />
+        <Lanyard od={od} />
+        <div className="relative -mt-2 flex w-full justify-center">
+          {od ? <OverdriveBadge {...badgeProps} /> : <OfficeBadge {...badgeProps} />}
+        </div>
       </div>
 
       <div className="flex w-full max-w-[480px] flex-wrap justify-center gap-2.5">
@@ -409,7 +197,7 @@ export default function IdCard({ name, archetype, serial, fortune, stats, issued
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex min-w-[9.5rem] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-3 text-sm font-bold text-black shadow-[0_0_24px_-6px_rgb(34_211_238)] transition hover:bg-cyan-300 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          className="holo animate-holo inline-flex min-w-[9.5rem] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black uppercase tracking-wider text-[#0a0b1e] shadow-[0_0_28px_-6px_rgb(179_136_255)] transition hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-holo-cyan"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
           {saving ? 'Rendering…' : 'Save Card'}

@@ -1,0 +1,277 @@
+/* Dossier, TieBreaker and archetype lineup styles. */
+
+@layer components {
+  /* Thin poster-style frame. --line is the structural colour (electric blue by default). */
+  .file-box {
+    --line: color-mix(in srgb, var(--color-volt) 70%, transparent);
+    position: relative;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(180deg, rgb(43 75 255 / 0.06), transparent 40%),
+      rgb(6 7 22 / 0.72);
+  }
+
+  .file-box-accent {
+    --line: color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+
+  /* Solid label that sits flush on the frame's top edge. */
+  .file-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: -1px 0 0 -1px;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-volt);
+    color: #fff;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .file-tab-accent {
+    background: var(--accent);
+    color: var(--color-void);
+  }
+
+  .file-tab-end {
+    margin: -1px -1px 0 0;
+  }
+
+  /* Corner "+" registration marks. */
+  .xhair {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    color: var(--xhair, rgb(124 247 255 / 0.7));
+    background:
+      linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+
+  /* Bracketed monospace key: [CODE]: */
+  .data-key {
+    color: var(--color-holo-cyan);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .data-key::before {
+    content: "[";
+    color: rgb(255 255 255 / 0.35);
+  }
+
+  .data-key::after {
+    content: "]:";
+    color: rgb(255 255 255 / 0.35);
+  }
+
+  /* Thin outlined skill bar split into --segments cells. */
+  .skill-track {
+    position: relative;
+    height: 8px;
+    padding: 1px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+  }
+
+  .skill-track::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(100% / var(--segments, 5) - 2px),
+      var(--color-void) 0 calc(100% / var(--segments, 5))
+    );
+  }
+
+  .skill-fill {
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+  }
+
+  .is-primary .skill-track {
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 12px -2px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .is-primary .skill-fill {
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* Vertical connector with an end node, linking stacked boxes. */
+  .connector {
+    position: relative;
+    width: 1px;
+    height: 1.25rem;
+    margin-left: 1.5rem;
+    background: linear-gradient(var(--color-volt), color-mix(in srgb, var(--color-volt) 30%, transparent));
+  }
+
+  .connector::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: -2px;
+    width: 5px;
+    height: 5px;
+    background: var(--color-volt);
+  }
+
+  .sparkle {
+    display: inline-block;
+    line-height: 1;
+    color: var(--color-holo-cyan);
+    text-shadow: 0 0 8px rgb(124 247 255 / 0.8);
+  }
+
+  /* Green highlighter sticker. */
+  .marker-label {
+    display: inline-block;
+    padding: 0.1rem 0.5rem 0.15rem;
+    background: var(--color-marker);
+    color: #000;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transform: rotate(-4deg);
+    box-shadow: 2px 2px 0 #000, 0 0 18px rgb(61 255 143 / 0.45);
+    clip-path: polygon(2% 0, 100% 6%, 98% 100%, 0 92%);
+  }
+
+  /* Native <details> with the tab as summary. */
+  .file-details > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .file-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .file-details .toggle-icon {
+    transition: transform 0.25s ease;
+  }
+
+  .file-details[open] .toggle-icon {
+    transform: rotate(45deg);
+  }
+
+  .file-details[open] {
+    --line: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  /* TieBreaker option: holo border + RGB split on hover/focus. */
+  .conflict-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .conflict-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(115deg, var(--color-holo-cyan), var(--color-holo-violet), var(--color-holo-pink), var(--color-holo-gold), var(--color-holo-cyan));
+    background-size: 300% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .conflict-card:hover,
+  .conflict-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow:
+      -4px 0 0 -1px rgb(255 43 214 / 0.55),
+      4px 0 0 -1px rgb(34 225 255 / 0.55),
+      0 0 40px -10px var(--accent);
+  }
+
+  .conflict-card:hover::before,
+  .conflict-card:focus-visible::before {
+    opacity: 1;
+    animation: holo-shift 8s linear infinite;
+  }
+
+  .conflict-card:hover .conflict-title,
+  .conflict-card:focus-visible .conflict-title {
+    text-shadow: -2px 0 rgb(255 43 214 / 0.8), 2px 0 rgb(34 225 255 / 0.8);
+  }
+
+  /* Glitch slices only fire while the card is engaged, and faster. */
+  .conflict-card:not(:hover, :focus-visible) .glitch::before,
+  .conflict-card:not(:hover, :focus-visible) .glitch::after {
+    display: none;
+  }
+
+  .conflict-card .glitch::before {
+    animation-duration: 1.4s;
+  }
+
+  .conflict-card .glitch::after {
+    animation-duration: 1.7s;
+    animation-delay: 0.1s;
+  }
+
+  .conflict-cta {
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .conflict-card:hover .conflict-cta,
+  .conflict-card:focus-visible .conflict-cta {
+    background: var(--accent);
+    color: var(--color-void);
+  }
+
+  /* Lineup tile states. */
+  .squad-tile {
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .squad-tile:hover {
+    transform: translateY(-2px);
+    --line: color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .squad-tile[aria-expanded="true"] {
+    --line: var(--accent);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      rgb(6 7 22 / 0.85);
+  }
+
+  /* Pointer notch linking the open tile to the detail panel. */
+  .squad-tile[aria-expanded="true"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 12px;
+    height: 12px;
+    background: var(--color-void);
+    border-right: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .squad-tile.is-you {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent),
+      0 0 32px -8px var(--accent);
+  }
+}
